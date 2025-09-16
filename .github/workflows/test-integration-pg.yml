@@ -1,13 +1,13 @@
 name: Test Integration on PostgreSQL
 
 on:
-    schedule:
-        - cron:  '0 11 * * *'
+  schedule:
+    - cron: '0 11 * * *'
 
 jobs:
   test:
     name: Test on PHP ${{ matrix.php-versions }}
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     env:
       TEST_DATABASE_HOST: '127.0.0.1'
       TEST_DATABASE_PLATFORM: 'Postgresql'
@@ -26,10 +26,10 @@ jobs:
         ports:
           - '8888:5432'
         options: >-
-            --health-cmd pg_isready
-            --health-interval 10s
-            --health-timeout 5s
-            --health-retries 5
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     strategy:
       fail-fast: false
       matrix:
@@ -37,27 +37,27 @@ jobs:
         branches: ['master']
 
     steps:
-    - uses: actions/checkout@v2
-      with:
-        ref: ${{ matrix.branches }}
+      - uses: actions/checkout@v2
+        with:
+          ref: ${{ matrix.branches }}
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v1
-      with:
-        node-version: 16.x
+      - name: Setup Node.js
+        uses: actions/setup-node@v1
+        with:
+          node-version: 16.x
 
-    - name: Setup PHP with Composer
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: ${{ matrix.php-versions }}
-        tools: composer:v2
-        ini-values: memory_limit=1024M
+      - name: Setup PHP with Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-versions }}
+          tools: composer:v2
+          ini-values: memory_limit=1024M
 
-    - name: NPM install
-      run: npm install
+      - name: NPM install
+        run: npm install
 
-    - name: Build
-      run: grunt test
+      - name: Build
+        run: grunt test
 
-    - name: Integration testing
-      run: vendor/bin/phpunit --testsuite integration-pg
+      - name: Integration testing
+        run: vendor/bin/phpunit --testsuite integration-pg
